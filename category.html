@@ -6,18 +6,18 @@
 <title>Category: NJ Rework Jacket</title>
 <meta name="description" content="Jackets by category in the NJ Rework Jacket wholesale catalogue.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 <main>
 <div id="catBanner"></div>
 <section><div class="wrap">
-<p class="muted" style="margin-bottom:14px"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span id="crumb"></span></p>
+<p class="muted crumbs" style="margin-bottom:14px"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span id="crumb"></span></p>
 <div class="pgrid" id="catGrid"></div>
 <div style="margin-top:44px"><h2>Other Categories</h2><div class="catgrid" id="otherCats" style="margin-top:18px"></div></div>
 </div></section></main>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
 <script>
 function PAGE_INIT(){
  const id=new URLSearchParams(location.search).get('cat')||DB.categories[0].id;

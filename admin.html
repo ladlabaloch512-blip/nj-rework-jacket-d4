@@ -6,7 +6,7 @@
 <title>Admin Settings: NJ Rework Jacket</title>
 <meta name="description" content="Store admin for NJ Rework Jacket: products, prices, WhatsApp setting and payment options.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 <main><section><div class="wrap">
@@ -19,7 +19,7 @@
 <label for="aWa" style="margin-top:0">WhatsApp number (single setting, used by every WhatsApp button)</label>
 <input type="text" id="aWa">
 <p class="muted">Recorded exactly as given: 031702224046 has 12 digits as typed and is still to be confirmed by the store owner before live use.</p>
-<label for="aEmail">Store email</label><input type="email" id="aEmail" placeholder="Email: to be confirmed">
+<label for="aEmail">Store email</label><input type="email" id="aEmail" placeholder="To be confirmed">
 <label for="aAnn">Announcement bar line</label><input type="text" id="aAnn">
 <label for="aDel">Delivery note (shown at cart and checkout)</label><input type="text" id="aDel">
 <p style="margin-top:18px"><button class="btn" type="submit">Save Settings</button></p>
@@ -52,8 +52,8 @@
 
 <p style="margin-top:34px"><button class="btn" id="resetBtn" style="background:var(--err)">Reset Store to Defaults</button></p>
 </div></section></main>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
 <script>
 function PAGE_INIT(){
  const s=S4();
@@ -66,7 +66,7 @@ function PAGE_INIT(){
  const t=document.getElementById('prodTable');
  DB.products.forEach(p=>{
   const tr=document.createElement('tr');
-  tr.innerHTML='<td>'+esc(p.sku)+'</td><td>'+esc(p.name)+'</td><td>'+esc(catName(p.category))+'</td><td><input type="number" value="'+p.price+'" id="pr-'+p.id+'" style="min-height:44px"></td><td><select id="st-'+p.id+'" style="min-height:44px"><option'+(p.stock==='In Stock'?' selected':'')+'>In Stock</option><option'+(p.stock==='Low Stock'?' selected':'')+'>Low Stock</option><option'+(p.stock==='Out of Stock'?' selected':'')+'>Out of Stock</option></select></td><td><button class="btn" data-save="'+p.id+'" style="min-height:44px;padding:8px 16px">Save</button></td>';
+  tr.innerHTML='<td data-label="SKU">'+esc(p.sku)+'</td><td data-label="Product">'+esc(p.name)+'</td><td data-label="Category">'+esc(catName(p.category))+'</td><td data-label="Price (PKR)"><input type="number" value="'+p.price+'" id="pr-'+p.id+'" style="min-height:44px"></td><td data-label="Stock"><select id="st-'+p.id+'" style="min-height:44px"><option'+(p.stock==='In Stock'?' selected':'')+'>In Stock</option><option'+(p.stock==='Low Stock'?' selected':'')+'>Low Stock</option><option'+(p.stock==='Out of Stock'?' selected':'')+'>Out of Stock</option></select></td><td data-label="Save"><button class="btn" data-save="'+p.id+'" style="min-height:44px;padding:8px 16px">Save</button></td>';
   t.appendChild(tr);
  });
  t.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const p=prod(b.dataset.save);p.price=Math.max(0,+document.getElementById('pr-'+p.id).value||0);p.stock=document.getElementById('st-'+p.id).value;save();toast(p.name+' updated. New price: '+money(p.price));});

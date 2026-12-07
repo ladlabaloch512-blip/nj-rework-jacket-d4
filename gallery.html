@@ -6,23 +6,23 @@
 <title>Gallery: NJ Rework Jacket</title>
 <meta name="description" content="Jacket gallery and lookbook for NJ Rework Jacket, grouped by category.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 <main><section><div class="wrap">
 <h1>Gallery / Lookbook</h1>
 <p class="muted" style="margin:10px 0 22px">Jackets and fabric details from the catalogue. Tap any picture to open the product or its category.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px" id="gFilters"></div>
+<div id="gFilters"></div>
 <div class="ggrid" id="gGrid"></div>
 </div></section></main>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
 <script>
 function PAGE_INIT(){
  let cur='';
  const f=document.getElementById('gFilters');
  function renderFilters(){
-  f.innerHTML='<button class="btn'+(cur===''?' gold':'')+'" data-gf="" style="min-height:44px;padding:8px 18px">All</button>'+DB.categories.map(c=>'<button class="btn'+(cur===c.id?' gold':'')+'" data-gf="'+c.id+'" style="min-height:44px;padding:8px 18px">'+esc(c.name)+'</button>').join('');
+  f.innerHTML='<button class="gchip'+(cur===''?' on':'')+'" data-gf="">All</button>'+DB.categories.map(c=>'<button class="gchip'+(cur===c.id?' on':'')+'" data-gf="'+c.id+'">'+esc(c.name)+'</button>').join('');
   f.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{cur=b.dataset.gf;renderFilters();renderGrid();});
  }
  function renderGrid(){

@@ -6,7 +6,7 @@
 <title>Product: NJ Rework Jacket</title>
 <meta name="description" content="Jacket details, sizes, gallery and wholesale enquiry for NJ Rework Jacket products.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 <main><section><div class="wrap" id="pdWrap"></div></section>
@@ -14,8 +14,8 @@
 <h2>Related Products</h2>
 <div class="pgrid" id="relGrid" style="margin-top:20px"></div>
 </div></section></main>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
 <script>
 function PAGE_INIT(){
  const id=new URLSearchParams(location.search).get('id')||DB.products[0].id;
@@ -24,7 +24,7 @@ function PAGE_INIT(){
  let size='M',img=0;
  const w=document.getElementById('pdWrap');
  function render(){
-  w.innerHTML='<p class="muted" style="margin-bottom:18px"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <a href="category.html?cat='+p.category+'">'+esc(catName(p.category))+'</a> / '+esc(p.name)+'</p>'+
+  w.innerHTML='<p class="muted crumbs" style="margin-bottom:18px"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <a href="category.html?cat='+p.category+'">'+esc(catName(p.category))+'</a> / '+esc(p.name)+'</p>'+
   '<div class="pd"><div><div class="mainimg"><img id="pdMain" src="'+p.images[img]+'" alt="'+esc(p.name)+'"></div>'+
   '<div class="thumbs">'+p.images.map((im,i)=>'<button data-t="'+i+'" class="'+(i===img?'sel':'')+'" aria-label="View picture '+(i+1)+'"><img src="'+im+'" alt=""></button>').join('')+'</div></div>'+
   '<div><p class="muted">'+esc(catName(p.category))+' &middot; '+esc(p.material)+'</p>'+
@@ -38,7 +38,7 @@ function PAGE_INIT(){
   '<p><a class="textlink" id="pdWa" href="#" target="_blank" rel="noopener">Enquire about this jacket on WhatsApp</a></p>'+
   '<p><button class="textlink" id="pdWish">'+(DB.wishlist.includes(p.id)?'Saved to Wishlist':'Save to Wishlist')+'</button> &nbsp; <button class="textlink" id="pdShare">Share on WhatsApp</button></p>'+
   '<div style="margin-top:20px"><h3 style="margin-bottom:6px">Materials &amp; Quality</h3><p class="muted">Made in '+esc(p.material.toLowerCase())+' with durable construction and top quality finishing, in line with the NJ Rework Jacket badge lines: Genuine Leather, Durable &amp; Strong, Premium Polyester, Top Quality.</p>'+
-  '<h3 style="margin:16px 0 6px">Size &amp; Fit</h3><p class="muted">Listed in sizes S to XXL. See the <a href="size-guide.html">Size Guide</a> for general measurements.</p>'+
+  '<h3 style="margin:16px 0 6px">Size &amp; Fit</h3><p class="muted">Listed in sizes S to XXL. See the <a href="size-guide.html" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 2px;vertical-align:middle">Size Guide</a> for general measurements.</p>'+
   '<h3 style="margin:16px 0 6px">Wholesale Enquiry</h3><p class="muted">Add this jacket to the cart with your sizes and quantities, then check out, or message us on WhatsApp. Terms are confirmed when we reply.</p></div>'+
   '</div></div>';
   w.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{img=+b.dataset.t;render();});

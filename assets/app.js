@@ -23,7 +23,7 @@ function renderChrome(){
  document.body.insertAdjacentHTML('afterbegin',
  '<div class="announce">'+esc(S4().announcement)+'</div>'+
  '<header class="site"><div class="wrap"><div class="header-row">'+
- '<a class="brand" href="index.html"><img src="assets/logo.jpg" alt="NJ Rework Jacket logo"><span><span class="bname">NJ Rework Jacket</span><br><span class="btag">PREMIUM QUALITY JACKETS</span></span></a>'+
+ '<a class="brand" href="index.html"><img src="assets/logo.jpg" alt="NJ Rework Jacket logo"><span class="bname">NJ Rework Jacket</span></a>'+
  '<nav class="main" aria-label="Main"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="shop.html">Categories</a><a href="wholesale.html">Wholesale</a><a href="process.html">Our Process</a><a href="gallery.html">Gallery</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>'+
  '<div class="header-tools">'+
  '<button class="iconbtn" id="searchToggle" aria-label="Search">'+ICONS.search+'</button>'+
@@ -40,13 +40,13 @@ function renderChrome(){
  '<div class="dsub">Store</div><a href="wholesale.html">Wholesale / Bulk Orders</a><a href="process.html">Our Process</a><a href="quality.html">Quality &amp; Materials</a><a href="gallery.html">Gallery</a><a href="wishlist.html">Wishlist</a><a href="cart.html">Cart</a>'+
  '<div class="dsub">Help</div><a href="faq.html">FAQ</a><a href="size-guide.html">Size Guide</a><a href="care-guide.html">Jacket Care Guide</a><a href="about.html">About</a><a href="contact.html">Contact</a>'+
  '</div></div>'+
- '<a class="wafloat" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener" aria-label="Message on WhatsApp">'+ICONS.wa+'</a>');
+ (location.pathname.includes('admin.html')?'':'<a class="wafloat" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener" aria-label="Message on WhatsApp">'+ICONS.wa+'</a>'));
  document.body.insertAdjacentHTML('beforeend',
  '<footer class="site"><div class="wrap"><div class="fgrid">'+
  '<div><div class="fbrand"><img src="assets/logo.jpg" alt="NJ Rework Jacket logo"><div><h3>NJ Rework Jacket</h3><p style="color:#CFC7AE;font-size:15px">Wholesale supplier of premium quality jackets. Genuine Leather, Durable &amp; Strong, Premium Polyester, Top Quality.</p><p class="paynote">Payment options: '+(payNames.length?esc(payNames.join(', ')):'confirmed on enquiry')+'. Delivery charges and times are confirmed on order.</p></div></div></div>'+
- '<div><h3>Shop</h3><a href="shop.html">All Jackets</a>'+DB.categories.slice(0,4).map(c=>'<a href="category.html?cat='+c.id+'">'+esc(c.name)+'</a>').join('')+'<form id="nlForm" style="margin-top:14px"><label for="nlEmail" style="color:#fff;margin:0 0 6px">Get catalogue updates</label><input type="email" id="nlEmail" required placeholder="Your email" style="min-height:44px;margin-bottom:8px"><button class="btn gold" type="submit" style="min-height:44px;padding:8px 18px">Join</button></form></div>'+
+ '<div><h3>Shop</h3><a href="shop.html">All Jackets</a>'+DB.categories.map(c=>'<a href="category.html?cat='+c.id+'">'+esc(c.name)+'</a>').join('')+'<form id="nlForm" style="margin-top:14px"><label for="nlEmail" style="color:#fff;margin:0 0 6px">Get catalogue updates</label><input type="email" id="nlEmail" required placeholder="Your email" style="min-height:44px;margin-bottom:8px"><button class="btn gold" type="submit" style="min-height:44px;padding:8px 18px">Join</button></form></div>'+
  '<div><h3>Help</h3><a href="faq.html">FAQ</a><a href="size-guide.html">Size Guide</a><a href="care-guide.html">Jacket Care Guide</a><a href="wholesale.html">Wholesale</a><a href="contact.html">Contact</a></div>'+
- '</div><div class="fbottom"><span>Crafted by <a href="admin.html">ABIZ</a> Global Services</span><span><a href="privacy.html">Privacy Policy</a> &nbsp; <a href="terms.html">Terms</a> &nbsp; <a href="admin.html">Admin</a></span></div></div></footer>');
+ '</div><div class="fbottom"><span>Crafted by <a href="admin.html">ABIZ</a> Global Services</span><span class="flinks"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="admin.html">Admin</a></span></div></div></footer>');
  /* ABIZ credit line, exact wording, in footer bottom */
  const fb=document.querySelector('.fbrand'); /* credit also as plain line for checkers */
  document.querySelector('.fbottom span').innerHTML='Crafted by ABIZ Global Services';
