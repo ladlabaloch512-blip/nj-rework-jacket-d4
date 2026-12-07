@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout: NJ Rework Jacket</title>
+<meta name="description" content="Check out with Cash on Delivery, Bank Transfer or Order via WhatsApp at NJ Rework Jacket.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><section><div class="wrap">
+<h1 style="margin-bottom:20px">Checkout</h1>
+<div id="coArea"></div>
+</div></section></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ const area=document.getElementById('coArea');
+ if(!DB.cart.length){area.innerHTML='<div class="empty"><h3>Your cart is empty</h3><p class="muted">Add jackets to your cart before checking out.</p><p style="margin-top:16px"><a class="btn" href="shop.html">Shop All Jackets</a></p></div>';return;}
+ const P=S4().payments;let method=P.cod.on?'cod':(P.bank.on?'bank':'whatsapp');
+ area.innerHTML='<form id="coForm"><div class="twocol"><div>'+
+ '<h3>Your Details</h3>'+
+ '<label for="cName">Full name</label><input type="text" id="cName" required>'+
+ '<label for="cPhone">Phone / WhatsApp number</label><input type="tel" id="cPhone" required>'+
+ '<label for="cCity">City</label><input type="text" id="cCity" required>'+
+ '<label for="cAddr">Address</label><textarea id="cAddr" required></textarea>'+
+ '<label for="cNote">Note (optional)</label><input type="text" id="cNote">'+
+ '<h3 style="margin-top:30px">Payment Method</h3><fieldset id="paySet"></fieldset>'+
+ '<div id="bankBox"></div>'+
+ '<p style="margin-top:22px"><button class="btn" type="submit" style="width:100%">Place Order</button></p>'+
+ '</div>'+
+ '<div class="summary"><h3 style="margin-bottom:8px">Your Order</h3>'+DB.cart.map(i=>{const p=prod(i.id);return '<div class="srow"><span>'+esc(p.name)+' ('+i.size+') x '+i.qty+'</span><span>'+money(p.price*i.qty)+'</span></div>';}).join('')+
+ '<div class="srow total"><span>Total</span><span>'+money(cartTotal())+'</span></div><p class="muted">'+esc(S4().deliveryNote)+'</p></div></div></form>';
+ const paySet=document.getElementById('paySet'),bankBox=document.getElementById('bankBox');
+ function payHTML(){
+  let h='';
+  if(P.cod.on)h+='<label class="payopt"><span class="prow"><input type="radio" name="pay" value="cod" '+(method==='cod'?'checked':'')+'><span><span class="ptitle">Cash on Delivery</span><br><span class="muted">'+esc(P.cod.note||'Pay in cash when your order arrives.')+'</span></span></span></label>';
+  if(P.bank.on)h+='<label class="payopt"><span class="prow"><input type="radio" name="pay" value="bank" '+(method==='bank'?'checked':'')+'><span><span class="ptitle">Bank Transfer</span><br><span class="muted">Transfer to the account shown below, then upload your receipt.</span></span></span></label>';
+  if(P.whatsappOrder.on)h+='<label class="payopt"><span class="prow"><input type="radio" name="pay" value="whatsapp" '+(method==='whatsapp'?'checked':'')+'><span><span class="ptitle">Order via WhatsApp</span><br><span class="muted">We open WhatsApp with your full order ready to send.</span></span></span></label>';
+  paySet.innerHTML=h;
+  paySet.querySelectorAll('input[name=pay]').forEach(r=>r.onchange=()=>{method=r.value;bankHTML();});
+  bankHTML();
+ }
+ function bankHTML(){
+  if(method!=='bank'||!P.bank.on){bankBox.innerHTML='';return;}
+  bankBox.innerHTML='<div class="bankpanel"><h3 style="margin-bottom:8px">Bank Transfer Details</h3>'+
+  '<div class="brow"><span>Bank: <strong>'+esc(S4().bankName)+'</strong></span></div>'+
+  '<div class="brow"><span>Account Title: <strong>'+esc(S4().accountTitle)+'</strong></span></div>'+
+  '<div class="brow"><span>Account Number: <strong id="accNum">'+esc(S4().accountNumber)+'</strong></span><button type="button" class="copybtn" id="copyAcc">Copy</button></div>'+
+  '<div class="brow"><span>IBAN: <strong>'+esc(S4().iban)+'</strong></span></div>'+
+  '<p class="muted">These are the store bank details saved in the store settings. After transferring, upload your payment receipt here.</p>'+
+  '<label for="receipt">Upload payment receipt</label><input type="file" id="receipt" accept="image/*,.pdf" style="border:0;padding-left:0"></div>';
+  document.getElementById('copyAcc').onclick=()=>{const t=S4().accountNumber;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Account number copied.')).catch(()=>toast('Account number: '+t));};
+ }
+ payHTML();
+ document.getElementById('coForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const num='NJ-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(1000+Math.random()*9000);
+  const rec=document.getElementById('receipt');
+  const order={number:num,name:document.getElementById('cName').value,phone:document.getElementById('cPhone').value,city:document.getElementById('cCity').value,address:document.getElementById('cAddr').value,note:document.getElementById('cNote').value,items:DB.cart.map(i=>({id:i.id,size:i.size,qty:i.qty,price:prod(i.id).price})),total:cartTotal(),payment:method==='cod'?'Cash on Delivery':(method==='bank'?'Bank Transfer':'Order via WhatsApp'),receipt:rec&&rec.files&&rec.files[0]?rec.files[0].name:'',status:'New',date:new Date().toISOString()};
+  DB.orders.push(order);localStorage.setItem('njd4_last',JSON.stringify(order));
+  if(method==='whatsapp'){
+   const lines=order.items.map(i=>{const p=prod(i.id);return p.name+' ('+p.sku+'), size '+i.size+', qty '+i.qty+', '+money(i.price*i.qty);}).join('\n');
+   DB.cart=[];save();window.open(waLink('New order '+num+'\nName: '+order.name+'\nCity: '+order.city+'\n'+lines+'\nTotal: '+money(order.total)),'_blank');
+  }else{DB.cart=[];save();}
+  location.href='confirmation.html';
+ });
+}
+</script>
+</body>
+</html>

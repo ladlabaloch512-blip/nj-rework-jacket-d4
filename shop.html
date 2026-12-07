@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop All Jackets: NJ Rework Jacket</title>
+<meta name="description" content="Browse all jackets in the NJ Rework Jacket wholesale catalogue. Filter by category, material, size and price.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><section><div class="wrap">
+<h1>Shop All Jackets</h1>
+<p class="muted" style="margin-bottom:22px">Filter by category, material, size and price, or search by name. Prices are starting catalogue prices shown on this site.</p>
+<form id="filters" style="background:#fff;padding:18px;margin-bottom:26px" onsubmit="return false">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+<div><label for="fCat" style="margin-top:0">Category</label><select id="fCat"><option value="">All Categories</option></select></div>
+<div><label for="fMat" style="margin-top:0">Material</label><select id="fMat"><option value="">All Materials</option><option>Canvas</option><option>Leather</option><option>Denim</option><option>Polyester</option></select></div>
+<div><label for="fSize" style="margin-top:0">Size</label><select id="fSize"><option value="">All Sizes</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+<div><label for="fSort" style="margin-top:0">Sort</label><select id="fSort"><option value="feat">Featured</option><option value="lo">Price: Low to High</option><option value="hi">Price: High to Low</option><option value="az">Name: A to Z</option></select></div>
+<div><label for="fQ" style="margin-top:0">Search</label><input type="text" id="fQ" placeholder="Search jackets"></div>
+</div></form>
+<p class="muted" id="resCount" style="margin-bottom:14px"></p>
+<div class="pgrid" id="shopGrid"></div>
+</div></section></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ const sel=document.getElementById('fCat');
+ sel.innerHTML='<option value="">All Categories</option>'+DB.categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+ const q=new URLSearchParams(location.search);
+ if(q.get('q'))document.getElementById('fQ').value=q.get('q');
+ if(q.get('cat'))sel.value=q.get('cat');
+ function apply(){
+  let items=DB.products.slice();
+  const cat=sel.value,mat=document.getElementById('fMat').value,size=document.getElementById('fSize').value,sort=document.getElementById('fSort').value,term=document.getElementById('fQ').value.trim().toLowerCase();
+  if(cat)items=items.filter(p=>p.category===cat);
+  if(mat)items=items.filter(p=>p.material===mat);
+  if(size)items=items.filter(p=>p.sizes.includes(size));
+  if(term)items=items.filter(p=>(p.name+' '+p.material+' '+catName(p.category)).toLowerCase().includes(term));
+  if(sort==='lo')items.sort((a,b)=>a.price-b.price);if(sort==='hi')items.sort((a,b)=>b.price-a.price);if(sort==='az')items.sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('resCount').textContent=items.length+' jackets found';
+  gridInto(document.getElementById('shopGrid'),items);
+ }
+ ['fCat','fMat','fSize','fSort','fQ'].forEach(id=>{document.getElementById(id).addEventListener('input',apply);document.getElementById(id).addEventListener('change',apply);});
+ apply();
+}
+</script>
+</body>
+</html>

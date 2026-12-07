@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NJ Rework Jacket: Premium Quality Jackets, Wholesale Supplier</title>
+<meta name="description" content="NJ Rework Jacket is a wholesale supplier of premium quality jackets: rework, workwear, genuine leather, denim, bomber and winter polyester jackets.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div class="hero" id="hero" aria-label="Featured jackets"></div>
+
+<section><div class="wrap">
+<div class="section-head"><div><h2>Shop by Category</h2><p class="muted">Six jacket ranges, one wholesale catalogue.</p></div></div>
+<div class="catgrid" id="catGrid"></div>
+</div></section>
+
+<section style="background:#fff;padding-top:56px"><div class="wrap">
+<div class="section-head"><div><h2>Featured Products</h2><p class="muted">Hand-picked jackets from across the ranges.</p></div><a class="textlink" href="shop.html">Shop all jackets</a></div>
+<div class="pgrid" id="featGrid"></div>
+</div></section>
+
+<section><div class="wrap">
+<div class="section-head"><div><h2>Products</h2><p class="muted">More jackets from the starting catalogue. Prices are catalogue prices, editable by the store admin.</p></div></div>
+<div class="pgrid" id="prodGrid"></div>
+<p style="text-align:center;margin-top:34px"><a class="btn" href="shop.html">View All Products</a></p>
+</div></section>
+
+<div class="band"><div class="wrap"><div class="bandrow" id="bandRow"></div></div></div>
+
+<section><div class="wrap"><div class="spot">
+<div><h2>The Rework Highlight</h2>
+<p>Every rework jacket is sorted, cleaned, repaired and finished by hand-checked steps before it is listed. Patch panels, strong stitching and a clean ready-to-wear finish give each piece its own character.</p>
+<p style="margin-top:14px"><a class="textlink" href="process.html">See our full process</a></p></div>
+<img src="assets/img/hero1.jpg" alt="Rework patchwork canvas jacket">
+</div></div></section>
+
+<section style="background:#fff"><div class="wrap"><div class="spot">
+<img src="assets/img/hero4.jpg" alt="Workwear jackets prepared for a wholesale order">
+<div><h2>Wholesale Orders, One Enquiry</h2>
+<p>Add the jackets you need to the cart, choose sizes and quantities, and send one enquiry or order at checkout. Pay by Cash on Delivery, Bank Transfer, or place the whole order on WhatsApp.</p>
+<p style="margin-top:16px"><a class="btn" href="wholesale.html">How Wholesale Works</a></p>
+<p><a class="textlink" href="contact.html">Ask a question first</a></p></div>
+</div></div></section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ /* hero slider */
+ const hero=document.getElementById('hero');let cur=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ hero.innerHTML=DB.slides.map((s,i)=>'<div class="slide'+(i===0?' active':'')+'"><img src="'+s.image+'" alt="'+esc(s.headline)+'"><div class="caption">'+(i===0?'<h1>':'<h2>')+esc(s.headline)+(i===0?'</h1>':'</h2>')+'<p>'+esc(s.line)+'</p><a class="btn" href="'+s.ctaLink+'">'+esc(s.ctaText)+'</a></div></div>').join('')+
+ '<div class="dots">'+DB.slides.map((s,i)=>'<button class="dot'+(i===0?' on':'')+'" data-d="'+i+'" aria-label="Go to slide '+(i+1)+'"><span></span></button>').join('')+'</div>'+
+ '<div class="arrows"><button class="arrow" id="hPrev" aria-label="Previous slide">&#8249;</button><button class="arrow" id="hNext" aria-label="Next slide">&#8250;</button></div>';
+ const slides=hero.querySelectorAll('.slide'),dots=hero.querySelectorAll('.dot');
+ function go(n){slides[cur].classList.remove('active');dots[cur].classList.remove('on');cur=(n+slides.length)%slides.length;slides[cur].classList.add('active');dots[cur].classList.add('on');}
+ document.getElementById('hNext').onclick=()=>go(cur+1);
+ document.getElementById('hPrev').onclick=()=>go(cur-1);
+ dots.forEach(d=>d.onclick=()=>go(+d.dataset.d));
+ if(!RM)setInterval(()=>{if(!document.hidden)go(cur+1);},6000);
+ /* categories */
+ document.getElementById('catGrid').innerHTML=DB.categories.map(c=>'<a class="cattile" href="category.html?cat='+c.id+'"><img src="'+c.image+'" alt="'+esc(c.name)+'"><span class="ct" style="display:block"><h3>'+esc(c.name)+'</h3><p>'+esc(c.description)+'</p></span></a>').join('');
+ /* featured + products */
+ gridInto(document.getElementById('featGrid'),DB.products.filter(p=>p.isFeatured).slice(0,4));
+ gridInto(document.getElementById('prodGrid'),DB.products.filter(p=>!p.isFeatured).slice(0,8));
+ /* quality band from the artwork badges */
+ document.getElementById('bandRow').innerHTML=[['Genuine Leather','Leather jackets in genuine leather'],['Durable & Strong','Hard-wearing construction'],['Premium Polyester','Winter and lightweight jackets'],['Top Quality','Checked, premium finishing']].map(b=>'<div class="bitem"><strong>'+b[0]+'</strong><span>'+b[1]+'</span></div>').join('');
+}
+</script>
+</body>
+</html>

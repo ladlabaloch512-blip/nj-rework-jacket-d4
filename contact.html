@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact: NJ Rework Jacket</title>
+<meta name="description" content="Contact NJ Rework Jacket for wholesale jacket enquiries.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><section><div class="wrap">
+<h1>Contact Us</h1>
+<p class="muted" style="max-width:640px;margin:10px 0 26px">Contact NJ Rework Jacket for wholesale enquiries. Send the contact form, or message us on WhatsApp using the number shown on this page. Product, price and availability details are confirmed when we reply to your enquiry.</p>
+<div class="twocol"><div>
+<form id="cForm" style="background:#fff;padding:22px">
+<label for="mName" style="margin-top:0">Your name</label><input type="text" id="mName" required>
+<label for="mEmail">Email</label><input type="email" id="mEmail" required>
+<label for="mPhone">Phone</label><input type="tel" id="mPhone">
+<label for="mMsg">Message</label><textarea id="mMsg" required></textarea>
+<p style="margin-top:16px"><button class="btn" type="submit">Send Message</button></p>
+<p class="muted" id="cDone" style="margin-top:10px"></p>
+</form></div>
+<div class="summary">
+<h3 style="margin-bottom:10px">Other Ways to Reach Us</h3>
+<p>WhatsApp: <strong id="waNum"></strong></p>
+<p style="margin-top:8px"><a class="btn gold" id="waBtn" href="#" target="_blank" rel="noopener">Message on WhatsApp</a></p>
+<p style="margin-top:14px">Email: <span id="emailLine">Email: to be confirmed</span></p>
+<p class="muted" style="margin-top:14px">For order questions, keep your order number from the Thank You page ready.</p>
+</div></div>
+</div></section></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ document.getElementById('waNum').textContent=S4().whatsapp;
+ document.getElementById('waBtn').href=waLink('Hello NJ Rework Jacket, I have an enquiry.');
+ if(S4().email)document.getElementById('emailLine').textContent=S4().email;
+ document.getElementById('cForm').addEventListener('submit',e=>{e.preventDefault();DB.messages.push({name:document.getElementById('mName').value,email:document.getElementById('mEmail').value,phone:document.getElementById('mPhone').value,message:document.getElementById('mMsg').value,date:new Date().toISOString()});save();document.getElementById('cDone').textContent='Thank you. Your message has been saved and we will reply to your enquiry.';e.target.reset();});
+}
+</script>
+</body>
+</html>

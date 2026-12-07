@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Category: NJ Rework Jacket</title>
+<meta name="description" content="Jackets by category in the NJ Rework Jacket wholesale catalogue.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<div id="catBanner"></div>
+<section><div class="wrap">
+<p class="muted" style="margin-bottom:14px"><a href="index.html">Home</a> / <a href="shop.html">Shop</a> / <span id="crumb"></span></p>
+<div class="pgrid" id="catGrid"></div>
+<div style="margin-top:44px"><h2>Other Categories</h2><div class="catgrid" id="otherCats" style="margin-top:18px"></div></div>
+</div></section></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ const id=new URLSearchParams(location.search).get('cat')||DB.categories[0].id;
+ const c=DB.categories.find(x=>x.id===id)||DB.categories[0];
+ document.title=c.name+': NJ Rework Jacket';
+ document.getElementById('crumb').textContent=c.name;
+ document.getElementById('catBanner').innerHTML='<div style="position:relative"><img src="'+c.banner+'" alt="'+esc(c.name)+'" style="width:100%;height:300px;object-fit:cover"><div style="position:absolute;left:0;bottom:0;background:var(--bg);padding:22px 28px;margin:0 0 22px clamp(16px,4vw,56px);max-width:520px"><h1 style="font-size:clamp(1.6rem,3.5vw,2.4rem)">'+esc(c.name)+'</h1><p style="color:#3E3A31">'+esc(c.description)+'</p></div></div>';
+ gridInto(document.getElementById('catGrid'),DB.products.filter(p=>p.category===c.id));
+ document.getElementById('otherCats').innerHTML=DB.categories.filter(x=>x.id!==c.id).slice(0,3).map(x=>'<a class="cattile" href="category.html?cat='+x.id+'"><img src="'+x.image+'" alt="'+esc(x.name)+'"><span class="ct" style="display:block"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p></span></a>').join('');
+}
+</script>
+</body>
+</html>

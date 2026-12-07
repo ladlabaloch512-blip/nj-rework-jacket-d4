@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wholesale / Bulk Orders: NJ Rework Jacket</title>
+<meta name="description" content="How wholesale and bulk jacket orders work at NJ Rework Jacket.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<section><div class="wrap"><div class="spot">
+<div><h1>Wholesale / Bulk Orders</h1>
+<p style="margin-top:12px">NJ Rework Jacket is a wholesale supplier. Bulk ordering here is simple: browse the catalogue, build your order in the cart, and send it in one go.</p>
+<p style="margin-top:16px"><a class="btn" href="shop.html">Start With the Catalogue</a></p></div>
+<img src="assets/img/hero4.jpg" alt="Jackets prepared for a wholesale order">
+</div></div></section>
+<section style="background:#fff"><div class="wrap">
+<h2>How It Works</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;margin-top:20px">
+<div><h3>1. Pick your jackets</h3><p class="muted" style="margin-top:6px">Choose from the six ranges and open any jacket to see its material, sizes and catalogue price.</p></div>
+<div><h3>2. Build the cart</h3><p class="muted" style="margin-top:6px">Add jackets with the sizes and quantities you need. The cart keeps a running total as you go.</p></div>
+<div><h3>3. Send one order</h3><p class="muted" style="margin-top:6px">Check out with Cash on Delivery or Bank Transfer, or send the whole order through WhatsApp in one message.</p></div>
+<div><h3>4. We confirm the details</h3><p class="muted" style="margin-top:6px">We reply to confirm your order, including delivery charges and times, before anything is finalised.</p></div>
+</div>
+<div class="notice" style="margin-top:30px" id="termsBox"></div>
+</div></section>
+<section><div class="wrap">
+<h2>Bulk Ranges</h2>
+<div class="catgrid" id="wsCats" style="margin-top:20px"></div>
+</div></section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ document.getElementById('termsBox').textContent=S4().wholesaleTerms;
+ document.getElementById('wsCats').innerHTML=DB.categories.map(c=>'<a class="cattile" href="category.html?cat='+c.id+'"><img src="'+c.image+'" alt="'+esc(c.name)+'"><span class="ct" style="display:block"><h3>'+esc(c.name)+'</h3><p>'+esc(c.description)+'</p></span></a>').join('');
+}
+</script>
+</body>
+</html>

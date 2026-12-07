@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart: NJ Rework Jacket</title>
+<meta name="description" content="Review the jackets in your cart before checkout at NJ Rework Jacket.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><section><div class="wrap">
+<h1 style="margin-bottom:20px">Your Cart</h1>
+<div id="cartArea"></div>
+</div></section></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ const area=document.getElementById('cartArea');
+ function render(){
+  if(!DB.cart.length){area.innerHTML='<div class="empty"><h3>Your cart is empty</h3><p class="muted">Browse the catalogue and add the jackets you need for your wholesale order.</p><p style="margin-top:16px"><a class="btn" href="shop.html">Shop All Jackets</a></p></div>';return;}
+  area.innerHTML='<div class="twocol"><div>'+DB.cart.map((i,ix)=>{const p=prod(i.id);return '<div class="cartrow"><img src="'+p.images[0]+'" alt="'+esc(p.name)+'"><div><a href="product.html?id='+p.id+'" style="color:var(--ink);font-family:var(--font-head);font-weight:700;font-size:17px">'+esc(p.name)+'</a><p class="muted">Size: '+i.size+' &middot; SKU: '+esc(p.sku)+'</p><p style="color:var(--gold);font-weight:700">'+money(p.price)+'</p></div><div class="crow-actions"><div class="qtyctrl"><button data-dec="'+ix+'" aria-label="Decrease quantity">-</button><input value="'+i.qty+'" data-qty="'+ix+'" aria-label="Quantity"><button data-inc="'+ix+'" aria-label="Increase quantity">+</button></div><p style="font-weight:700;margin-top:8px">'+money(p.price*i.qty)+'</p><button class="textlink" data-rem="'+ix+'">Remove</button></div></div>';}).join('')+'</div>'+
+  '<div class="summary"><h3 style="margin-bottom:8px">Order Summary</h3><div class="srow"><span>Items</span><span>'+cartCount()+'</span></div><div class="srow total"><span>Total</span><span>'+money(cartTotal())+'</span></div><p class="muted">'+esc(S4().deliveryNote)+'</p><p style="margin-top:16px"><a class="btn" href="checkout.html" style="width:100%">Proceed to Checkout</a></p><p><a class="textlink" href="shop.html">Continue shopping</a></p></div></div>';
+  area.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{DB.cart[+b.dataset.inc].qty++;save();render();});
+  area.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const it=DB.cart[+b.dataset.dec];it.qty=Math.max(1,it.qty-1);save();render();});
+  area.querySelectorAll('[data-qty]').forEach(inp=>inp.onchange=()=>{DB.cart[+inp.dataset.qty].qty=Math.max(1,+inp.value||1);save();render();});
+  area.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{DB.cart.splice(+b.dataset.rem,1);save();render();setTimeout(()=>location.reload(),50);});
+ }
+ render();
+}
+</script>
+</body>
+</html>

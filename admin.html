@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Settings: NJ Rework Jacket</title>
+<meta name="description" content="Store admin for NJ Rework Jacket: products, prices, WhatsApp setting and payment options.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main><section><div class="wrap">
+<h1>Store Admin</h1>
+<p class="muted" style="margin:8px 0 20px">Local demo admin. Changes saved here apply to the storefront at once: edit a price or the WhatsApp number, save, then open the shop to see it. Bank details below are dummy placeholders to replace with the real account.</p>
+<div class="adminbar"><a href="#secSettings">Settings</a><a href="#secPayments">Payments</a><a href="#secProducts">Products &amp; Prices</a><a href="#secOrders">Orders</a><a href="#secInbox">Inbox</a><a href="index.html">View Store</a></div>
+
+<h2 id="secSettings" style="margin-top:26px">Site Settings</h2>
+<form id="setForm" style="background:#fff;padding:22px">
+<label for="aWa" style="margin-top:0">WhatsApp number (single setting, used by every WhatsApp button)</label>
+<input type="text" id="aWa">
+<p class="muted">Recorded exactly as given: 031702224046 has 12 digits as typed and is still to be confirmed by the store owner before live use.</p>
+<label for="aEmail">Store email</label><input type="email" id="aEmail" placeholder="Email: to be confirmed">
+<label for="aAnn">Announcement bar line</label><input type="text" id="aAnn">
+<label for="aDel">Delivery note (shown at cart and checkout)</label><input type="text" id="aDel">
+<p style="margin-top:18px"><button class="btn" type="submit">Save Settings</button></p>
+</form>
+
+<h2 id="secPayments" style="margin-top:36px">Payment Options</h2>
+<form id="payForm" style="background:#fff;padding:22px">
+<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pCod" style="width:22px;height:22px"> Cash on Delivery: ON / OFF</label>
+<label for="aCodNote">Cash on Delivery note</label><input type="text" id="aCodNote">
+<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pBank" style="width:22px;height:22px"> Bank Transfer: ON / OFF</label>
+<label for="aBankName">Bank name (dummy placeholder)</label><input type="text" id="aBankName">
+<label for="aBankTitle">Account title (dummy placeholder)</label><input type="text" id="aBankTitle">
+<label for="aBankNum">Account number (dummy placeholder)</label><input type="text" id="aBankNum">
+<label for="aIban">IBAN (dummy placeholder)</label><input type="text" id="aIban">
+<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pWa" style="width:22px;height:22px"> Order via WhatsApp: ON / OFF</label>
+<p class="muted">The footer payment note and the checkout options follow these switches.</p>
+<p style="margin-top:14px"><button class="btn" type="submit">Save Payment Settings</button></p>
+</form>
+
+<h2 id="secProducts" style="margin-top:36px">Products &amp; Prices</h2>
+<div class="tablewrap"><table class="spec" id="prodTable">
+<tr><th>SKU</th><th>Product</th><th>Category</th><th>Price (PKR)</th><th>Stock</th><th>Save</th></tr>
+</table></div>
+
+<h2 id="secOrders" style="margin-top:36px">Orders</h2>
+<div id="ordersBox"></div>
+
+<h2 id="secInbox" style="margin-top:36px">Inbox</h2>
+<div id="inboxBox"></div>
+
+<p style="margin-top:34px"><button class="btn" id="resetBtn" style="background:var(--err)">Reset Store to Defaults</button></p>
+</div></section></main>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+function PAGE_INIT(){
+ const s=S4();
+ aWa.value=s.whatsapp;aEmail.value=s.email||'';aAnn.value=s.announcement;aDel.value=s.deliveryNote;
+ pCod.checked=s.payments.cod.on;aCodNote.value=s.payments.cod.note||'';
+ pBank.checked=s.payments.bank.on;aBankName.value=s.bankName;aBankTitle.value=s.accountTitle;aBankNum.value=s.accountNumber;aIban.value=s.iban;
+ pWa.checked=s.payments.whatsappOrder.on;
+ setForm.addEventListener('submit',e=>{e.preventDefault();s.whatsapp=aWa.value.trim();s.email=aEmail.value.trim();s.announcement=aAnn.value;s.deliveryNote=aDel.value;save();toast('Settings saved. Open the shop to see them live.');});
+ payForm.addEventListener('submit',e=>{e.preventDefault();s.payments.cod.on=pCod.checked;s.payments.cod.note=aCodNote.value;s.payments.bank.on=pBank.checked;s.bankName=aBankName.value;s.accountTitle=aBankTitle.value;s.accountNumber=aBankNum.value;s.iban=aIban.value;s.payments.whatsappOrder.on=pWa.checked;save();toast('Payment settings saved. Checkout and footer now follow them.');});
+ const t=document.getElementById('prodTable');
+ DB.products.forEach(p=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td>'+esc(p.sku)+'</td><td>'+esc(p.name)+'</td><td>'+esc(catName(p.category))+'</td><td><input type="number" value="'+p.price+'" id="pr-'+p.id+'" style="min-height:44px"></td><td><select id="st-'+p.id+'" style="min-height:44px"><option'+(p.stock==='In Stock'?' selected':'')+'>In Stock</option><option'+(p.stock==='Low Stock'?' selected':'')+'>Low Stock</option><option'+(p.stock==='Out of Stock'?' selected':'')+'>Out of Stock</option></select></td><td><button class="btn" data-save="'+p.id+'" style="min-height:44px;padding:8px 16px">Save</button></td>';
+  t.appendChild(tr);
+ });
+ t.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const p=prod(b.dataset.save);p.price=Math.max(0,+document.getElementById('pr-'+p.id).value||0);p.stock=document.getElementById('st-'+p.id).value;save();toast(p.name+' updated. New price: '+money(p.price));});
+ const ob=document.getElementById('ordersBox');
+ ob.innerHTML=DB.orders.length?DB.orders.slice().reverse().map(o=>'<div style="background:#fff;padding:16px;margin-bottom:12px"><strong>'+esc(o.number)+'</strong> : '+esc(o.name)+' ('+esc(o.city)+') : '+esc(o.payment)+' : <strong>'+money(o.total)+'</strong>'+(o.receipt?'<br><span class="muted">Receipt: '+esc(o.receipt)+'</span>':'')+'<br><span class="muted">Status: </span><select data-os="'+esc(o.number)+'" style="min-height:44px;max-width:200px;display:inline-block">'+['New','Confirmed','Delivered','Cancelled'].map(st=>'<option'+(o.status===st?' selected':'')+'>'+st+'</option>').join('')+'</select></div>').join(''):'<div class="empty"><p class="muted">No orders yet on this device.</p></div>';
+ ob.querySelectorAll('[data-os]').forEach(sel=>sel.onchange=()=>{const o=DB.orders.find(x=>x.number===sel.dataset.os);if(o){o.status=sel.value;save();toast('Order '+o.number+' marked '+sel.value);}});
+ const ib=document.getElementById('inboxBox');
+ const msgs=DB.messages.map(m=>'<p><strong>'+esc(m.name)+'</strong> ('+esc(m.email)+'): '+esc(m.message)+'</p>').join('');
+ const subs=DB.newsletter.length?'<p class="muted">Newsletter signups: '+DB.newsletter.map(esc).join(', ')+'</p>':'';
+ ib.innerHTML='<div style="background:#fff;padding:16px">'+(msgs||'<p class="muted">No contact messages yet.</p>')+subs+'</div>';
+ resetBtn.onclick=()=>{if(confirm('Reset products, settings, cart and orders to the starting defaults?')){localStorage.removeItem(LS);localStorage.removeItem('njd4_last');location.reload();}};
+}
+</script>
+</body>
+</html>
