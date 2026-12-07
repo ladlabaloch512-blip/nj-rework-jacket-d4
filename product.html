@@ -6,7 +6,7 @@
 <title>Product: NJ Rework Jacket</title>
 <meta name="description" content="Jacket details, sizes, gallery and wholesale enquiry for NJ Rework Jacket products.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <main><section><div class="wrap" id="pdWrap"></div></section>
@@ -14,8 +14,8 @@
 <h2>Related Products</h2>
 <div class="pgrid" id="relGrid" style="margin-top:20px"></div>
 </div></section></main>
-<script src="assets/data.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 function PAGE_INIT(){
  const id=new URLSearchParams(location.search).get('id')||DB.products[0].id;
@@ -41,11 +41,12 @@ function PAGE_INIT(){
   '<h3 style="margin:16px 0 6px">Size &amp; Fit</h3><p class="muted">Listed in sizes S to XXL. See the <a href="size-guide.html" style="display:inline-flex;align-items:center;min-height:44px;padding:10px 2px;vertical-align:middle">Size Guide</a> for general measurements.</p>'+
   '<h3 style="margin:16px 0 6px">Wholesale Enquiry</h3><p class="muted">Add this jacket to the cart with your sizes and quantities, then check out, or message us on WhatsApp. Terms are confirmed when we reply.</p></div>'+
   '</div></div>';
-  w.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{img=+b.dataset.t;render();});
+  w.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{img=+b.dataset.t;render();const main=document.getElementById('pdMain');if(main)main.classList.add('switching');});
   w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{size=b.dataset.s;render();});
-  const add=document.getElementById('pdAdd');if(add)add.onclick=()=>addToCart(p.id,size,Math.max(1,+document.getElementById('pdQty').value||1));
+  const mainImg=document.getElementById('pdMain');if(mainImg)mainImg.onclick=()=>openLightbox(p.images[img],p.name);
+  const add=document.getElementById('pdAdd');if(add)add.onclick=e=>addToCart(p.id,size,Math.max(1,+document.getElementById('pdQty').value||1),e.currentTarget);
   document.getElementById('pdWa').href=waLink('Hello, I am enquiring about '+p.name+' ('+p.sku+'), size '+size+'.');
-  document.getElementById('pdWish').onclick=()=>toggleWish(p.id);
+  document.getElementById('pdWish').onclick=e=>toggleWish(p.id,e.currentTarget);
   document.getElementById('pdShare').onclick=()=>window.open(waLink('Have a look at this jacket: '+p.name+', '+money(p.price)+' at NJ Rework Jacket.'),'_blank');
  }
  render();

@@ -6,7 +6,7 @@
 <title>Admin Settings: NJ Rework Jacket</title>
 <meta name="description" content="Store admin for NJ Rework Jacket: products, prices, WhatsApp setting and payment options.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <main><section><div class="wrap">
@@ -27,14 +27,14 @@
 
 <h2 id="secPayments" style="margin-top:36px">Payment Options</h2>
 <form id="payForm" style="background:#fff;padding:22px">
-<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pCod" style="width:22px;height:22px"> Cash on Delivery: ON / OFF</label>
+<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pCod" class="switchtoggle"> Cash on Delivery: ON / OFF</label>
 <label for="aCodNote">Cash on Delivery note</label><input type="text" id="aCodNote">
-<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pBank" style="width:22px;height:22px"> Bank Transfer: ON / OFF</label>
+<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pBank" class="switchtoggle"> Bank Transfer: ON / OFF</label>
 <label for="aBankName">Bank name (dummy placeholder)</label><input type="text" id="aBankName">
 <label for="aBankTitle">Account title (dummy placeholder)</label><input type="text" id="aBankTitle">
 <label for="aBankNum">Account number (dummy placeholder)</label><input type="text" id="aBankNum">
 <label for="aIban">IBAN (dummy placeholder)</label><input type="text" id="aIban">
-<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pWa" style="width:22px;height:22px"> Order via WhatsApp: ON / OFF</label>
+<label style="display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400"><input type="checkbox" id="pWa" class="switchtoggle"> Order via WhatsApp: ON / OFF</label>
 <p class="muted">The footer payment note and the checkout options follow these switches.</p>
 <p style="margin-top:14px"><button class="btn" type="submit">Save Payment Settings</button></p>
 </form>
@@ -52,10 +52,11 @@
 
 <p style="margin-top:34px"><button class="btn" id="resetBtn" style="background:var(--err)">Reset Store to Defaults</button></p>
 </div></section></main>
-<script src="assets/data.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 function PAGE_INIT(){
+ document.querySelectorAll('#setForm,#payForm,#prodTable,#ordersBox,#inboxBox').forEach(el=>el.classList.add('admin-section-in'));
  const s=S4();
  aWa.value=s.whatsapp;aEmail.value=s.email||'';aAnn.value=s.announcement;aDel.value=s.deliveryNote;
  pCod.checked=s.payments.cod.on;aCodNote.value=s.payments.cod.note||'';
@@ -69,10 +70,10 @@ function PAGE_INIT(){
   tr.innerHTML='<td data-label="SKU">'+esc(p.sku)+'</td><td data-label="Product">'+esc(p.name)+'</td><td data-label="Category">'+esc(catName(p.category))+'</td><td data-label="Price (PKR)"><input type="number" value="'+p.price+'" id="pr-'+p.id+'" style="min-height:44px"></td><td data-label="Stock"><select id="st-'+p.id+'" style="min-height:44px"><option'+(p.stock==='In Stock'?' selected':'')+'>In Stock</option><option'+(p.stock==='Low Stock'?' selected':'')+'>Low Stock</option><option'+(p.stock==='Out of Stock'?' selected':'')+'>Out of Stock</option></select></td><td data-label="Save"><button class="btn" data-save="'+p.id+'" style="min-height:44px;padding:8px 16px">Save</button></td>';
   t.appendChild(tr);
  });
- t.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const p=prod(b.dataset.save);p.price=Math.max(0,+document.getElementById('pr-'+p.id).value||0);p.stock=document.getElementById('st-'+p.id).value;save();toast(p.name+' updated. New price: '+money(p.price));});
+ t.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const p=prod(b.dataset.save);p.price=Math.max(0,+document.getElementById('pr-'+p.id).value||0);p.stock=document.getElementById('st-'+p.id).value;save();const original=b.textContent;b.classList.add('added');b.disabled=true;b.textContent='Saved';setTimeout(()=>{b.classList.remove('added');b.disabled=false;b.textContent=original;},1100);toast(p.name+' updated. New price: '+money(p.price));});
  const ob=document.getElementById('ordersBox');
  ob.innerHTML=DB.orders.length?DB.orders.slice().reverse().map(o=>'<div style="background:#fff;padding:16px;margin-bottom:12px"><strong>'+esc(o.number)+'</strong> : '+esc(o.name)+' ('+esc(o.city)+') : '+esc(o.payment)+' : <strong>'+money(o.total)+'</strong>'+(o.receipt?'<br><span class="muted">Receipt: '+esc(o.receipt)+'</span>':'')+'<br><span class="muted">Status: </span><select data-os="'+esc(o.number)+'" style="min-height:44px;max-width:200px;display:inline-block">'+['New','Confirmed','Delivered','Cancelled'].map(st=>'<option'+(o.status===st?' selected':'')+'>'+st+'</option>').join('')+'</select></div>').join(''):'<div class="empty"><p class="muted">No orders yet on this device.</p></div>';
- ob.querySelectorAll('[data-os]').forEach(sel=>sel.onchange=()=>{const o=DB.orders.find(x=>x.number===sel.dataset.os);if(o){o.status=sel.value;save();toast('Order '+o.number+' marked '+sel.value);}});
+ ob.querySelectorAll('[data-os]').forEach(sel=>sel.onchange=()=>{const o=DB.orders.find(x=>x.number===sel.dataset.os);if(o){o.status=sel.value;save();sel.classList.remove('admin-saved');void sel.offsetWidth;sel.classList.add('admin-saved');toast('Order '+o.number+' marked '+sel.value);}});
  const ib=document.getElementById('inboxBox');
  const msgs=DB.messages.map(m=>'<p><strong>'+esc(m.name)+'</strong> ('+esc(m.email)+'): '+esc(m.message)+'</p>').join('');
  const subs=DB.newsletter.length?'<p class="muted">Newsletter signups: '+DB.newsletter.map(esc).join(', ')+'</p>':'';

@@ -6,7 +6,7 @@
 <title>FAQ: NJ Rework Jacket</title>
 <meta name="description" content="Frequently asked questions about ordering, payment, delivery and sizes at NJ Rework Jacket.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <main><section><div class="wrap" style="max-width:820px">
@@ -15,12 +15,12 @@
 <div id="faqList"></div>
 <p style="margin-top:26px"><a class="btn" href="contact.html">Ask a Question</a></p>
 </div></section></main>
-<script src="assets/data.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 function PAGE_INIT(){
  const list=document.getElementById('faqList');
- list.innerHTML=DB.faqs.map(f=>'<div class="faqitem"><button type="button" aria-expanded="false">'+esc(f.q)+'<span class="fchev" aria-hidden="true">&#9662;</span></button><div class="fans">'+esc(f.a)+'</div></div>').join('');
+ list.innerHTML=DB.faqs.map(f=>'<div class="faqitem"><button type="button" aria-expanded="false">'+esc(f.q)+'<span class="fchev" aria-hidden="true">&#9662;</span></button><div class="fans"><span>'+esc(f.a)+'</span></div></div>').join('');
  list.querySelectorAll('.faqitem button').forEach(b=>b.onclick=()=>{const open=b.parentElement.classList.toggle('open');b.setAttribute('aria-expanded',open?'true':'false');});
 }
 </script>

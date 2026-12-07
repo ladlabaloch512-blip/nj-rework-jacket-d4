@@ -6,7 +6,7 @@
 <title>Gallery: NJ Rework Jacket</title>
 <meta name="description" content="Jacket gallery and lookbook for NJ Rework Jacket, grouped by category.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <main><section><div class="wrap">
@@ -15,19 +15,25 @@
 <div id="gFilters"></div>
 <div class="ggrid" id="gGrid"></div>
 </div></section></main>
-<script src="assets/data.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 function PAGE_INIT(){
  let cur='';
  const f=document.getElementById('gFilters');
  function renderFilters(){
   f.innerHTML='<button class="gchip'+(cur===''?' on':'')+'" data-gf="">All</button>'+DB.categories.map(c=>'<button class="gchip'+(cur===c.id?' on':'')+'" data-gf="'+c.id+'">'+esc(c.name)+'</button>').join('');
-  f.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{cur=b.dataset.gf;renderFilters();renderGrid();});
+  f.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>{
+   if(b.dataset.gf===cur)return;
+   const grid=document.getElementById('gGrid');grid.classList.add('switching');
+   setTimeout(()=>{cur=b.dataset.gf;renderFilters();renderGrid();grid.classList.remove('switching');},RM4()?0:170);
+  });
  }
  function renderGrid(){
   const items=DEFAULT_GALLERY.filter(g=>!cur||g.category===cur);
-  document.getElementById('gGrid').innerHTML=items.map(g=>{const href=g.product?'product.html?id='+g.product:'category.html?cat='+g.category;return '<figure><a href="'+href+'"><img src="'+g.image+'" alt="'+esc(g.caption)+'" loading="lazy"></a><figcaption>'+esc(g.caption)+'<br><span class="muted">'+esc(catName(g.category))+'</span></figcaption></figure>';}).join('');
+  const grid=document.getElementById('gGrid');
+  grid.innerHTML=items.map(g=>{const href=g.product?'product.html?id='+g.product:'category.html?cat='+g.category;const linkText=g.product?'View product':'View category';return '<figure><button class="gimgbtn" type="button" data-src="'+g.image+'" data-cap="'+esc(g.caption)+'" data-href="'+href+'" data-link="'+linkText+'" aria-label="Enlarge image: '+esc(g.caption)+'"><img src="'+g.image+'" alt="'+esc(g.caption)+'" loading="lazy"></button><figcaption>'+esc(g.caption)+'<br><span class="muted">'+esc(catName(g.category))+'</span></figcaption></figure>';}).join('');
+  grid.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>openLightbox(b.dataset.src,b.dataset.cap,b.dataset.href,b.dataset.link));
  }
  renderFilters();renderGrid();
 }

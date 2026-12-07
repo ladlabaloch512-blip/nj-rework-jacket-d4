@@ -6,7 +6,7 @@
 <title>NJ Rework Jacket: Premium Quality Jackets, Wholesale Supplier</title>
 <meta name="description" content="NJ Rework Jacket is a wholesale supplier of premium quality jackets: rework, workwear, genuine leather, denim, bomber and winter polyester jackets.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body>
 <main>
@@ -45,8 +45,8 @@
 <p><a class="textlink" href="contact.html">Ask a question first</a></p></div>
 </div></div></section>
 </main>
-<script src="assets/data.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 function PAGE_INIT(){
  /* hero slider */
@@ -55,7 +55,7 @@ function PAGE_INIT(){
  hero.innerHTML=DB.slides.map((s,i)=>'<div class="slide'+(i===0?' active':'')+'"><img src="'+s.image+'" alt="'+esc(s.headline)+'"><div class="caption">'+(i===0?'<h1>':'<h2>')+esc(s.headline)+(i===0?'</h1>':'</h2>')+'<p>'+esc(s.line)+'</p><a class="btn" href="'+s.ctaLink+'">'+esc(s.ctaText)+'</a>'+dotsHTML(i)+'</div></div>').join('')+
  '<div class="arrows"><button class="arrow" id="hPrev" aria-label="Previous slide">&#8249;</button><button class="arrow" id="hNext" aria-label="Next slide">&#8250;</button></div>';
  const slides=hero.querySelectorAll('.slide'),dots=hero.querySelectorAll('.dot');
- function go(n){slides[cur].classList.remove('active');cur=(n+slides.length)%slides.length;slides[cur].classList.add('active');dots.forEach(d=>d.classList.toggle('on',+d.dataset.d===cur));}
+ function go(n){const nextIndex=(n+slides.length)%slides.length;if(nextIndex===cur)return;const old=slides[cur];cur=nextIndex;const next=slides[cur];hero.style.height=hero.offsetHeight+'px';old.classList.remove('active');old.classList.add('leaving');next.classList.add('active');dots.forEach(d=>d.classList.toggle('on',+d.dataset.d===cur));setTimeout(()=>{old.classList.remove('leaving');hero.style.height='';},RM?30:520);}
  document.getElementById('hNext').onclick=()=>go(cur+1);
  document.getElementById('hPrev').onclick=()=>go(cur-1);
  dots.forEach(d=>d.onclick=()=>go(+d.dataset.d));

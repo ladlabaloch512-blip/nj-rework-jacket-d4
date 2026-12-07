@@ -12,7 +12,32 @@ const catName=id=>(DB.categories.find(c=>c.id===id)||{}).name||id;
 const cartCount=()=>DB.cart.reduce((a,i)=>a+i.qty,0);
 const cartTotal=()=>DB.cart.reduce((a,i)=>a+prod(i.id).price*i.qty,0);
 function waLink(text){const n=S4().whatsapp.replace(/\D/g,'');return 'https://wa.me/'+n+(text?'?text='+encodeURIComponent(text):'');}
-function toast(msg){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);}t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+const RM4=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let toastTimer=null;
+function toast(msg){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=msg;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+function updateBadge(link,count,pop){if(!link)return;let badge=link.querySelector('.countbadge');if(!count){if(badge)badge.remove();return;}if(!badge){badge=document.createElement('span');badge.className='countbadge';link.appendChild(badge);}badge.textContent=count;if(pop){badge.classList.remove('pop');void badge.offsetWidth;badge.classList.add('pop');}}
+function updateCartBadge(pop){updateBadge(document.querySelector('.cartlink'),cartCount(),pop);}
+function updateWishBadge(pop){updateBadge(document.querySelector('.wishlink'),DB.wishlist.length,pop);}
+function ensureLightbox(){
+ let lb=document.querySelector('.lightbox');
+ if(lb)return lb;
+ lb=document.createElement('div');lb.className='lightbox';lb.setAttribute('aria-hidden','true');
+ lb.innerHTML='<button class="lbclose" type="button" aria-label="Close image viewer">&#10005;</button><figure><img alt=""><figcaption></figcaption></figure>';
+ document.body.appendChild(lb);
+ const close=()=>{lb.classList.remove('open');lb.setAttribute('aria-hidden','true');};
+ lb.addEventListener('click',e=>{if(e.target===lb)close();});
+ lb.querySelector('.lbclose').addEventListener('click',close);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))close();});
+ lb._close=close;
+ return lb;
+}
+function openLightbox(src,caption,href,linkText){
+ const lb=ensureLightbox(),img=lb.querySelector('img'),cap=lb.querySelector('figcaption');
+ img.src=src;img.alt=caption||'';cap.textContent=caption||'';
+ const old=lb.querySelector('.lblink');if(old)old.remove();
+ if(href){const a=document.createElement('a');a.className='lblink';a.href=href;a.textContent=linkText||'View product';lb.querySelector('figure').appendChild(a);}
+ lb.classList.add('open');lb.setAttribute('aria-hidden','false');
+}
 const ICONS={search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
 heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.8-9.2C.6 8.6 2.6 5 6.1 5c2 0 3.4 1.1 4.2 2.4h3.4C14.5 6.1 15.9 5 17.9 5c3.5 0 5.5 3.6 3.9 6.8C19.5 16.4 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>',
 bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8A1.8 1.8 0 0 1 6.2 20.2L5 8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>',
@@ -28,10 +53,10 @@ function renderChrome(){
  '<div class="header-tools">'+
  '<button class="iconbtn" id="searchToggle" aria-label="Search">'+ICONS.search+'</button>'+
  '<a class="iconbtn wishlink" href="wishlist.html" aria-label="Wishlist">'+ICONS.heart+(DB.wishlist.length?'<span class="countbadge">'+DB.wishlist.length+'</span>':'')+'</a>'+
- '<a class="iconbtn" href="cart.html" aria-label="Cart">'+ICONS.bag+(cartCount()?'<span class="countbadge">'+cartCount()+'</span>':'')+'</a>'+
+ '<a class="iconbtn cartlink" href="cart.html" aria-label="Cart">'+ICONS.bag+(cartCount()?'<span class="countbadge">'+cartCount()+'</span>':'')+'</a>'+
  '<button class="iconbtn hamburger" id="drawerOpen" aria-label="Open menu">'+ICONS.menu+'</button>'+
  '</div></div>'+
- '<div class="searchbar" id="searchBar"><form action="shop.html" method="get"><input type="text" name="q" placeholder="Search jackets by name or material" aria-label="Search jackets"><button class="btn" type="submit">Search</button></form></div>'+
+ '<div class="searchbar" id="searchBar"><div class="search-inner"><form action="shop.html" method="get"><input type="text" name="q" placeholder="Search jackets by name or material" aria-label="Search jackets"><button class="btn" type="submit">Search</button></form></div></div>'+
  '</div></header>'+
  '<div class="drawer" id="drawer" aria-hidden="true"><div class="scrim" id="drawerClose"></div><div class="panel">'+
  '<div class="dhead"><strong style="font-family:var(--font-head);font-size:19px">Menu</strong><button class="iconbtn" id="drawerX" aria-label="Close menu">&#10005;</button></div>'+
@@ -40,7 +65,8 @@ function renderChrome(){
  '<div class="dsub">Store</div><a href="wholesale.html">Wholesale / Bulk Orders</a><a href="process.html">Our Process</a><a href="quality.html">Quality &amp; Materials</a><a href="gallery.html">Gallery</a><a href="wishlist.html">Wishlist</a><a href="cart.html">Cart</a>'+
  '<div class="dsub">Help</div><a href="faq.html">FAQ</a><a href="size-guide.html">Size Guide</a><a href="care-guide.html">Jacket Care Guide</a><a href="about.html">About</a><a href="contact.html">Contact</a>'+
  '</div></div>'+
- (location.pathname.includes('admin.html')?'':'<a class="wafloat" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener" aria-label="Message on WhatsApp">'+ICONS.wa+'</a>'));
+ (location.pathname.includes('admin.html')?'':'<a class="wafloat" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener" aria-label="Message on WhatsApp">'+ICONS.wa+'</a>')+
+ '<button class="totop" id="toTop" type="button" aria-label="Back to top">&#8593;</button>');
  document.body.insertAdjacentHTML('beforeend',
  '<footer class="site"><div class="wrap"><div class="fgrid">'+
  '<div><div class="fbrand"><img src="assets/logo.jpg" alt="NJ Rework Jacket logo"><div><h3>NJ Rework Jacket</h3><p style="color:#CFC7AE;font-size:15px">Wholesale supplier of premium quality jackets. Genuine Leather, Durable &amp; Strong, Premium Polyester, Top Quality.</p><p class="paynote">Payment options: '+(payNames.length?esc(payNames.join(', ')):'confirmed on enquiry')+'. Delivery charges and times are confirmed on order.</p></div></div></div>'+
@@ -50,13 +76,39 @@ function renderChrome(){
  /* ABIZ credit line, exact wording, in footer bottom */
  const fb=document.querySelector('.fbrand'); /* credit also as plain line for checkers */
  document.querySelector('.fbottom span').innerHTML='Crafted by ABIZ Global Services';
+ if(location.pathname.includes('admin.html'))document.body.classList.add('admin-page');
  const d=document.getElementById('drawer');
  document.getElementById('drawerOpen').addEventListener('click',()=>{d.classList.add('open');d.setAttribute('aria-hidden','false');});
  const close=()=>{d.classList.remove('open');d.setAttribute('aria-hidden','true');};
  document.getElementById('drawerClose').addEventListener('click',close);
  document.getElementById('drawerX').addEventListener('click',close);
  d.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
- document.getElementById('searchToggle').addEventListener('click',()=>{document.getElementById('searchBar').classList.toggle('open');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ const searchBar=document.getElementById('searchBar'),searchToggle=document.getElementById('searchToggle');
+ let searchTimer=null;
+ searchToggle.addEventListener('click',()=>{
+  const opening=!searchBar.classList.contains('open');
+  clearTimeout(searchTimer);
+  if(opening){
+   searchBar.classList.add('is-rendered');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{searchBar.classList.add('open');searchToggle.setAttribute('aria-expanded','true');const inp=searchBar.querySelector('input');if(inp)inp.focus({preventScroll:true});}));
+  }else{
+   searchBar.classList.remove('open');searchToggle.setAttribute('aria-expanded','false');
+   searchTimer=setTimeout(()=>searchBar.classList.remove('is-rendered'),RM4()?0:260);
+  }
+ });
+ const header=document.querySelector('header.site'),toTop=document.getElementById('toTop');
+ const onScroll=()=>{const y=window.scrollY||0;header.classList.toggle('scrolled',y>12);toTop.classList.toggle('show',y>600);};
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:RM4()?'auto':'smooth'}));
+ document.addEventListener('submit',e=>{
+  const form=e.target;
+  if(form.id==='coForm')return;
+  const btn=form.querySelector('button[type="submit"],button:not([type])');
+  if(!btn||btn.disabled)return;
+  const original=btn.textContent;btn.classList.add('working');btn.disabled=true;btn.textContent='Working...';
+  setTimeout(()=>{btn.classList.remove('working');btn.disabled=false;btn.textContent=original;},750);
+ },true);
  const nl=document.getElementById('nlForm');if(nl)nl.addEventListener('submit',e=>{e.preventDefault();const em=document.getElementById('nlEmail').value.trim();if(em){DB.newsletter.push(em);save();toast('Thank you. You are on the update list.');nl.reset();}});
 }
 function stockLine(p){if(p.stock==='Out of Stock')return '<span class="pstock">Out of Stock</span>';if(p.stock==='Low Stock')return '<span class="pstock low"><i></i>Low Stock</span>';return '<span class="pstock"><i></i>In Stock</span>';}
@@ -70,12 +122,23 @@ function cardHTML(p){
  '<span class="addbtn">'+(p.stock==='Out of Stock'?'<button class="btn" disabled>Out of Stock</button>':'<button class="btn" data-add="'+p.id+'">Add to Cart</button>')+'</span></div></article>';
 }
 function bindCards(root){
- root.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{addToCart(b.dataset.add,'M',1);}));
- root.querySelectorAll('[data-wish]').forEach(b=>b.addEventListener('click',()=>{toggleWish(b.dataset.wish);}));
+ root.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{addToCart(b.dataset.add,'M',1,b);}));
+ root.querySelectorAll('[data-wish]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleWish(b.dataset.wish,b);}));
  /* heart sits inside card flow: move it onto the image */
  root.querySelectorAll('.pcard').forEach(c=>{const h=c.querySelector('.heart');const im=c.querySelector('.pimg');if(h&&im){h.style.position='absolute';im.appendChild(h);}});
 }
-function addToCart(id,size,qty){const ex=DB.cart.find(i=>i.id===id&&i.size===size);if(ex)ex.qty+=qty;else DB.cart.push({id,size,qty});save();toast('Added to cart. Cart total: '+money(cartTotal()));setTimeout(()=>location.reload(),650);}
-function toggleWish(id){const i=DB.wishlist.indexOf(id);if(i>=0)DB.wishlist.splice(i,1);else DB.wishlist.push(id);save();location.reload();}
+function addToCart(id,size,qty,btn){
+ const ex=DB.cart.find(i=>i.id===id&&i.size===size);if(ex)ex.qty+=qty;else DB.cart.push({id,size,qty});save();updateCartBadge(true);
+ if(btn&&!btn.disabled){const original=btn.textContent;btn.classList.add('added');btn.disabled=true;btn.textContent='Added \u2713';setTimeout(()=>{btn.classList.remove('added');btn.disabled=false;btn.textContent=original;},1100);}
+ toast('Added to cart. Cart total: '+money(cartTotal()));
+}
+function toggleWish(id,source){
+ const i=DB.wishlist.indexOf(id);const added=i<0;if(added)DB.wishlist.push(id);else DB.wishlist.splice(i,1);save();updateWishBadge(true);
+ document.querySelectorAll('[data-wish="'+id+'"]').forEach(b=>{b.classList.toggle('on',added);b.innerHTML=added?'&#9829;':'&#9825;';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');});
+ const pdWish=document.getElementById('pdWish');
+ if(source&&pdWish&&source.id==='pdWish')pdWish.textContent=added?'Saved to Wishlist':'Save to Wishlist';
+ if(!added&&location.pathname.includes('wishlist.html')&&source){const card=source.closest('.pcard');if(card){card.classList.add('removing');setTimeout(()=>location.reload(),RM4()?0:250);return;}}
+ toast(added?'Saved to your wishlist.':'Removed from your wishlist.');
+}
 function gridInto(el,items){el.innerHTML=items.length?items.map(cardHTML).join(''):'<div class="empty"><h3>Nothing here yet</h3><p class="muted">No jackets match right now. Try another category or search.</p><p style="margin-top:14px"><a class="btn" href="shop.html">Shop All Jackets</a></p></div>';bindCards(el);}
 document.addEventListener('DOMContentLoaded',()=>{renderChrome();if(window.PAGE_INIT)PAGE_INIT();});
