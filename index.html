@@ -6,7 +6,7 @@
 <title>NJ Rework Jacket: Premium Quality Jackets, Wholesale Supplier</title>
 <meta name="description" content="NJ Rework Jacket is a wholesale supplier of premium quality jackets: rework, workwear, genuine leather, denim, bomber and winter polyester jackets.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <main>
@@ -45,21 +45,21 @@
 <p><a class="textlink" href="contact.html">Ask a question first</a></p></div>
 </div></div></section>
 </main>
-<script src="assets/data.js?v=4"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/data.js?v=5"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
 function PAGE_INIT(){
  /* hero slider */
- const hero=document.getElementById('hero');let cur=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const hero=document.getElementById('hero');let cur=0;
  const dotsHTML=cur=>'<div class="dots">'+DB.slides.map((s,i)=>'<button class="dot'+(i===cur?' on':'')+'" data-d="'+i+'" aria-label="Go to slide '+(i+1)+'"><span></span></button>').join('')+'</div>';
  hero.innerHTML=DB.slides.map((s,i)=>'<div class="slide'+(i===0?' active':'')+'"><img src="'+s.image+'" alt="'+esc(s.headline)+'"><div class="caption">'+(i===0?'<h1>':'<h2>')+esc(s.headline)+(i===0?'</h1>':'</h2>')+'<p>'+esc(s.line)+'</p><a class="btn" href="'+s.ctaLink+'">'+esc(s.ctaText)+'</a>'+dotsHTML(i)+'</div></div>').join('')+
  '<div class="arrows"><button class="arrow" id="hPrev" aria-label="Previous slide">&#8249;</button><button class="arrow" id="hNext" aria-label="Next slide">&#8250;</button></div>';
  const slides=hero.querySelectorAll('.slide'),dots=hero.querySelectorAll('.dot');
- function go(n){const nextIndex=(n+slides.length)%slides.length;if(nextIndex===cur)return;const old=slides[cur];cur=nextIndex;const next=slides[cur];hero.style.height=hero.offsetHeight+'px';old.classList.remove('active');old.classList.add('leaving');next.classList.add('active');dots.forEach(d=>d.classList.toggle('on',+d.dataset.d===cur));setTimeout(()=>{old.classList.remove('leaving');hero.style.height='';},RM?30:520);}
+ function go(n){const nextIndex=(n+slides.length)%slides.length;if(nextIndex===cur)return;const old=slides[cur];cur=nextIndex;const next=slides[cur];hero.style.height=hero.offsetHeight+'px';old.classList.remove('active');old.classList.add('leaving');next.classList.add('active');dots.forEach(d=>d.classList.toggle('on',+d.dataset.d===cur));setTimeout(()=>{old.classList.remove('leaving');hero.style.height='';},520);}
  document.getElementById('hNext').onclick=()=>go(cur+1);
  document.getElementById('hPrev').onclick=()=>go(cur-1);
  dots.forEach(d=>d.onclick=()=>go(+d.dataset.d));
- if(!RM)setInterval(()=>{if(!document.hidden)go(cur+1);},6000);
+ setInterval(()=>{if(!document.hidden)go(cur+1);},6000);
  /* categories */
  document.getElementById('catGrid').innerHTML=DB.categories.map(c=>'<a class="cattile" href="category.html?cat='+c.id+'"><img src="'+c.image+'" alt="'+esc(c.name)+'"><span class="ct" style="display:block"><h3>'+esc(c.name)+'</h3><p>'+esc(c.description)+'</p></span></a>').join('');
  /* featured + products */

@@ -12,7 +12,6 @@ const catName=id=>(DB.categories.find(c=>c.id===id)||{}).name||id;
 const cartCount=()=>DB.cart.reduce((a,i)=>a+i.qty,0);
 const cartTotal=()=>DB.cart.reduce((a,i)=>a+prod(i.id).price*i.qty,0);
 function waLink(text){const n=S4().whatsapp.replace(/\D/g,'');return 'https://wa.me/'+n+(text?'?text='+encodeURIComponent(text):'');}
-const RM4=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let toastTimer=null;
 function toast(msg){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}t.textContent=msg;t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
 function updateBadge(link,count,pop){if(!link)return;let badge=link.querySelector('.countbadge');if(!count){if(badge)badge.remove();return;}if(!badge){badge=document.createElement('span');badge.className='countbadge';link.appendChild(badge);}badge.textContent=count;if(pop){badge.classList.remove('pop');void badge.offsetWidth;badge.classList.add('pop');}}
@@ -94,7 +93,7 @@ function renderChrome(){
    requestAnimationFrame(()=>requestAnimationFrame(()=>{searchBar.classList.add('open');searchToggle.setAttribute('aria-expanded','true');const inp=searchBar.querySelector('input');if(inp)inp.focus({preventScroll:true});}));
   }else{
    searchBar.classList.remove('open');searchToggle.setAttribute('aria-expanded','false');
-   searchTimer=setTimeout(()=>searchBar.classList.remove('is-rendered'),RM4()?0:260);
+   searchTimer=setTimeout(()=>searchBar.classList.remove('is-rendered'),260);
   }
  });
  /* admin bar: switching sections crossfades the target section in */
@@ -105,7 +104,7 @@ function renderChrome(){
  const header=document.querySelector('header.site'),toTop=document.getElementById('toTop');
  const onScroll=()=>{const y=window.scrollY||0;header.classList.toggle('scrolled',y>12);toTop.classList.toggle('show',y>600);};
  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
- toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:RM4()?'auto':'smooth'}));
+ toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
  document.addEventListener('submit',e=>{
   const form=e.target;
   if(form.id==='coForm')return;
@@ -142,7 +141,7 @@ function toggleWish(id,source){
  document.querySelectorAll('[data-wish="'+id+'"]').forEach(b=>{b.classList.toggle('on',added);b.innerHTML=added?'&#9829;':'&#9825;';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');});
  const pdWish=document.getElementById('pdWish');
  if(source&&pdWish&&source.id==='pdWish')pdWish.textContent=added?'Saved to Wishlist':'Save to Wishlist';
- if(!added&&location.pathname.includes('wishlist.html')&&source){const card=source.closest('.pcard');if(card){card.classList.add('removing');setTimeout(()=>location.reload(),RM4()?0:250);return;}}
+ if(!added&&location.pathname.includes('wishlist.html')&&source){const card=source.closest('.pcard');if(card){card.classList.add('removing');setTimeout(()=>location.reload(),250);return;}}
  toast(added?'Saved to your wishlist.':'Removed from your wishlist.');
 }
 function gridInto(el,items){el.innerHTML=items.length?items.map(cardHTML).join(''):'<div class="empty"><h3>Nothing here yet</h3><p class="muted">No jackets match right now. Try another category or search.</p><p style="margin-top:14px"><a class="btn" href="shop.html">Shop All Jackets</a></p></div>';bindCards(el);}
@@ -158,7 +157,7 @@ function armReveal(el,i){
  if(rvObserver)rvObserver.observe(el);
 }
 function initReveals(){
- if(RM4()||!('IntersectionObserver' in window))return;
+ if(!('IntersectionObserver' in window))return;
  rvObserver=new IntersectionObserver(entries=>{
   entries.forEach(en=>{
    if(!en.isIntersecting)return;

@@ -311,7 +311,7 @@ table.spec th .thsub{font-weight:400;font-size:12.5px;color:var(--muted)}
 .rv.rv-in{opacity:1;transform:translateY(0)}
 /* hero: Ken Burns drift on the active slide only; hero imgs skip the generic fade so the crossfade stays clean */
 .slide img{animation:none}
-@media (prefers-reduced-motion: no-preference){.slide.active img{animation:kenburns 6s ease-in-out infinite alternate}}
+.slide.active img{animation:kenburns 6s ease-in-out infinite alternate}
 /* primary CTA shine sweep (desktop hover) */
 .btn,.copybtn{position:relative;overflow:hidden}
 .btn::after,.copybtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.32) 50%,rgba(255,255,255,0) 100%);transform:translateX(-240%) skewX(-18deg);transition:transform var(--motion-slow) var(--ease);pointer-events:none}
@@ -369,7 +369,6 @@ footer.site .fgrid a:hover{transform:translateX(3px)}
 .gchip{animation:chipIn var(--motion) var(--ease)}
 /* WhatsApp float: one soft pulse ring every 4 seconds (never on Admin, the float is not rendered there) */
 .wafloat::after{content:"";position:absolute;inset:0;border:2px solid rgba(31,168,85,.55);pointer-events:none;animation:pulseRing 4s var(--ease) infinite}
-@media (prefers-reduced-motion: reduce){.wafloat::after{animation:none}}
 /* table rows: hover highlight fades in (size guide + admin products, desktop and stacked mobile rows) */
 table.spec tr{transition:background-color var(--motion-fast) var(--ease)}
 table.spec tr:hover{background:#FBF8F0}
@@ -390,6 +389,3 @@ input[type=radio]:active,input[type=checkbox]:not(.switchtoggle):active{transfor
 .adminbar a{transition:background-color var(--motion-fast) var(--ease),color var(--motion-fast) var(--ease),transform var(--motion-fast) var(--ease)}
 .adminbar a:active{transform:scale(.97)}
 .sec-flash{animation:softIn var(--motion-slow) var(--ease)}
-@media (prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-}

@@ -6,7 +6,7 @@
 <title>Shop All Jackets: NJ Rework Jacket</title>
 <meta name="description" content="Browse all jackets in the NJ Rework Jacket wholesale catalogue. Filter by category, material, size and price.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <main><section><div class="wrap">
@@ -24,8 +24,8 @@
 <p class="muted" id="resCount" style="margin-bottom:14px"></p>
 <div class="pgrid" id="shopGrid"></div>
 </div></section></main>
-<script src="assets/data.js?v=4"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/data.js?v=5"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
 function PAGE_INIT(){
  const sel=document.getElementById('fCat');
@@ -51,7 +51,7 @@ function PAGE_INIT(){
  ft.addEventListener('click',()=>{
   const opening=!fp.classList.contains('open');clearTimeout(filterTimer);
   if(opening){fp.classList.add('is-rendered');requestAnimationFrame(()=>requestAnimationFrame(()=>{fp.classList.add('open');ft.setAttribute('aria-expanded','true');}));}
-  else{fp.classList.remove('open');ft.setAttribute('aria-expanded','false');filterTimer=setTimeout(()=>fp.classList.remove('is-rendered'),RM4()?0:260);}
+  else{fp.classList.remove('open');ft.setAttribute('aria-expanded','false');filterTimer=setTimeout(()=>fp.classList.remove('is-rendered'),260);}
  });
  apply();
 }

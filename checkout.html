@@ -6,15 +6,15 @@
 <title>Checkout: NJ Rework Jacket</title>
 <meta name="description" content="Check out with Cash on Delivery, Bank Transfer or Order via WhatsApp at NJ Rework Jacket.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <main><section><div class="wrap">
 <h1 style="margin-bottom:20px">Checkout</h1>
 <div id="coArea"></div>
 </div></section></main>
-<script src="assets/data.js?v=4"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/data.js?v=5"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
 function PAGE_INIT(){
  const area=document.getElementById('coArea');
@@ -75,7 +75,7 @@ function PAGE_INIT(){
     DB.cart=[];save();window.open(waLink('New order '+num+'\nName: '+order.name+'\nCity: '+order.city+'\n'+lines+'\nTotal: '+money(order.total)),'_blank');
    }else{DB.cart=[];save();}
    location.href='confirmation.html';
-  },RM4()?0:300);
+  },300);
  });
 }
 </script>

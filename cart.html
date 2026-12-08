@@ -6,15 +6,15 @@
 <title>Your Cart: NJ Rework Jacket</title>
 <meta name="description" content="Review the jackets in your cart before checkout at NJ Rework Jacket.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <main><section><div class="wrap">
 <h1 style="margin-bottom:20px">Your Cart</h1>
 <div id="cartArea"></div>
 </div></section></main>
-<script src="assets/data.js?v=4"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/data.js?v=5"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
 function PAGE_INIT(){
  const area=document.getElementById('cartArea');
@@ -27,7 +27,7 @@ function PAGE_INIT(){
   area.querySelectorAll('[data-qty]').forEach(inp=>inp.onchange=()=>{DB.cart[+inp.dataset.qty].qty=Math.max(1,+inp.value||1);save();updateCartBadge(true);render(true);});
   area.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{
    const ix=+b.dataset.rem,row=b.closest('.cartrow');b.disabled=true;if(row)row.classList.add('removing');
-   setTimeout(()=>{DB.cart.splice(ix,1);save();updateCartBadge(true);render(true);toast('Removed from cart.');},RM4()?0:250);
+   setTimeout(()=>{DB.cart.splice(ix,1);save();updateCartBadge(true);render(true);toast('Removed from cart.');},250);
   });
  }
  render();
