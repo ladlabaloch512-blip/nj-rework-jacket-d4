@@ -6,15 +6,15 @@
 <title>Checkout: NJ Rework Jacket</title>
 <meta name="description" content="Check out with Cash on Delivery, Bank Transfer or Order via WhatsApp at NJ Rework Jacket.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
 <main><section><div class="wrap">
 <h1 style="margin-bottom:20px">Checkout</h1>
 <div id="coArea"></div>
 </div></section></main>
-<script src="assets/data.js?v=3"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/data.js?v=4"></script>
+<script src="assets/app.js?v=4"></script>
 <script>
 function PAGE_INIT(){
  const area=document.getElementById('coArea');
@@ -41,7 +41,7 @@ function PAGE_INIT(){
   if(P.whatsappOrder.on)h+='<label class="payopt"><span class="prow"><input type="radio" name="pay" value="whatsapp" '+(method==='whatsapp'?'checked':'')+'><span><span class="ptitle">Order via WhatsApp</span><br><span class="muted">We open WhatsApp with your full order ready to send.</span></span></span></label>';
   paySet.innerHTML=h;
   const syncSelected=()=>paySet.querySelectorAll('.payopt').forEach(label=>{const input=label.querySelector('input[name=pay]');label.classList.toggle('selected',!!(input&&input.checked));});
-  paySet.querySelectorAll('input[name=pay]').forEach(r=>r.onchange=()=>{method=r.value;syncSelected();bankHTML();});
+  paySet.querySelectorAll('input[name=pay]').forEach(r=>r.onchange=()=>{method=r.value;syncSelected();bankHTML();const sm=area.querySelector('.summary');if(sm){sm.classList.remove('summary-flash');void sm.offsetWidth;sm.classList.add('summary-flash');}});
   syncSelected();
   bankHTML();
  }

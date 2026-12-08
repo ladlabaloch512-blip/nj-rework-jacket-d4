@@ -299,6 +299,97 @@ table.spec th .thsub{font-weight:400;font-size:12.5px;color:var(--muted)}
  #prodTable td input{max-width:150px}
  #prodTable td select{max-width:180px;width:auto}
 }
+/* ============ ANIMATIONS ROUND 2: maximum coverage, same quiet language ============
+   Every entrance below starts at opacity .85 with a small rise, never blank.
+   Reveal classes (.rv) are added by JS only, so no-JS pages render fully visible. */
+@keyframes softIn{from{opacity:.85;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes chipIn{from{opacity:.85;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes pulseRing{0%{transform:scale(1);opacity:.55}32%{transform:scale(1.3);opacity:0}100%{transform:scale(1.3);opacity:0}}
+/* scroll entrances: armed by JS (IntersectionObserver), cleaned up after they play */
+.rv{opacity:.85;transform:translateY(10px);transition:opacity var(--motion-slow) var(--ease),transform var(--motion-slow) var(--ease)}
+.rv.rv-in{opacity:1;transform:translateY(0)}
+/* hero: Ken Burns drift on the active slide only; hero imgs skip the generic fade so the crossfade stays clean */
+.slide img{animation:none}
+@media (prefers-reduced-motion: no-preference){.slide.active img{animation:kenburns 6s ease-in-out infinite alternate}}
+/* primary CTA shine sweep (desktop hover) */
+.btn,.copybtn{position:relative;overflow:hidden}
+.btn::after,.copybtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.32) 50%,rgba(255,255,255,0) 100%);transform:translateX(-240%) skewX(-18deg);transition:transform var(--motion-slow) var(--ease);pointer-events:none}
+@media (hover:hover) and (pointer:fine){.btn:not([disabled]):hover::after,.copybtn:hover::after{transform:translateX(340%) skewX(-18deg)}}
+/* text-link arrow nudge */
+a.textlink::after{content:"\2192";display:inline-block;margin-left:7px;transition:transform var(--motion) var(--ease)}
+a.textlink:hover::after{transform:translateX(4px)}
+/* category tile: label colour shift + arrow reveal */
+.cattile h3{transition:color var(--motion) var(--ease)}
+.cattile h3::after{content:"\2192";display:inline-block;margin-left:8px;color:var(--gold);opacity:0;transform:translateX(-4px);transition:opacity var(--motion) var(--ease),transform var(--motion) var(--ease)}
+.cattile:hover h3{color:var(--gold)}
+.cattile:hover h3::after{opacity:1;transform:translateX(0)}
+.cattile .ct p{transition:color var(--motion) var(--ease)}
+.cattile:hover .ct p{color:#3E3A31}
+/* gallery caption colour shift */
+.ggrid figcaption{transition:color var(--motion) var(--ease)}
+.ggrid figure:hover figcaption{color:var(--gold)}
+/* hero arrows: directional nudge */
+.hero .arrow{transition:background-color var(--motion-fast) var(--ease),transform var(--motion-fast) var(--ease)}
+.hero .arrows .arrow:first-child:hover{transform:translateX(-2px)}
+.hero .arrows .arrow:last-child:hover{transform:translateX(2px)}
+/* nav + breadcrumb underline grow */
+nav.main a{position:relative}
+nav.main a::after{content:"";position:absolute;left:10px;right:10px;bottom:7px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left center;transition:transform var(--motion) var(--ease)}
+nav.main a:hover::after,nav.main a:focus-visible::after{transform:scaleX(1)}
+.crumbs a{position:relative}
+.crumbs a::after{content:"";position:absolute;left:2px;right:2px;bottom:9px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left center;transition:transform var(--motion) var(--ease)}
+.crumbs a:hover{text-decoration:none}
+.crumbs a:hover::after{transform:scaleX(1)}
+/* brand hover: name turns gold, logo lifts a touch (resting state only, the scrolled shrink wins once scrolled) */
+.brand .bname{transition:color var(--motion) var(--ease)}
+.brand:hover .bname{color:var(--gold)}
+header.site:not(.scrolled) .brand:hover img{transform:scale(1.06)}
+/* footer + drawer link slide nudge */
+footer.site .fgrid a{transition:color var(--motion-fast) var(--ease),transform var(--motion) var(--ease)}
+footer.site .fgrid a:hover{transform:translateX(3px)}
+.drawer a{transition:color var(--motion-fast) var(--ease),transform var(--motion) var(--ease)}
+.drawer a:hover{transform:translateX(3px)}
+/* drawer contents settle in, staggered, each time the drawer opens */
+.drawer.open .panel>*{animation:softIn 280ms var(--ease) both}
+.drawer.open .panel>*:nth-child(2){animation-delay:35ms}
+.drawer.open .panel>*:nth-child(3){animation-delay:70ms}
+.drawer.open .panel>*:nth-child(4){animation-delay:105ms}
+.drawer.open .panel>*:nth-child(5){animation-delay:140ms}
+.drawer.open .panel>*:nth-child(6){animation-delay:175ms}
+.drawer.open .panel>*:nth-child(7){animation-delay:210ms}
+/* lightbox: controls and caption settle in as the overlay opens */
+.lightbox .lbclose{opacity:.85;transform:translateY(-4px);transition:opacity var(--motion) var(--ease),transform var(--motion) var(--ease),background-color var(--motion-fast) var(--ease),color var(--motion-fast) var(--ease)}
+.lightbox.open .lbclose{opacity:1;transform:translateY(0);transition-delay:70ms}
+.lightbox figcaption{opacity:.85;transform:translateY(8px);transition:opacity var(--motion) var(--ease),transform var(--motion) var(--ease)}
+.lightbox.open figcaption{opacity:1;transform:translateY(0);transition-delay:70ms}
+.lightbox .lblink{opacity:.85;transform:translateY(6px);transition:opacity var(--motion) var(--ease),transform var(--motion) var(--ease),color var(--motion-fast) var(--ease)}
+.lightbox.open .lblink{opacity:1;transform:translateY(0);transition-delay:120ms}
+/* gallery chips animate in on render and on every filter change (the row itself now moves, not just the grid) */
+.gchip{animation:chipIn var(--motion) var(--ease)}
+/* WhatsApp float: one soft pulse ring every 4 seconds (never on Admin, the float is not rendered there) */
+.wafloat::after{content:"";position:absolute;inset:0;border:2px solid rgba(31,168,85,.55);pointer-events:none;animation:pulseRing 4s var(--ease) infinite}
+@media (prefers-reduced-motion: reduce){.wafloat::after{animation:none}}
+/* table rows: hover highlight fades in (size guide + admin products, desktop and stacked mobile rows) */
+table.spec tr{transition:background-color var(--motion-fast) var(--ease)}
+table.spec tr:hover{background:#FBF8F0}
+/* cart rows: warm tint on hover */
+.cartrow{transition:opacity var(--motion) var(--ease),transform var(--motion) var(--ease),background-color var(--motion-fast) var(--ease)}
+.cartrow:hover{background:#F8F1DE}
+/* checkout summary flash when the payment choice changes it */
+.summary.summary-flash{animation:valueIn var(--motion-slow) var(--ease)}
+/* empty states and notice blocks fade-slide in instead of appearing abruptly */
+.empty,.notice{animation:softIn var(--motion-slow) var(--ease)}
+/* radios and plain checkboxes: soft press feedback (the admin switches keep their own slide) */
+input[type=radio],input[type=checkbox]:not(.switchtoggle){transition:transform var(--motion-fast) var(--ease)}
+input[type=radio]:active,input[type=checkbox]:not(.switchtoggle):active{transform:scale(.85)}
+/* faq questions: warm wash on hover */
+.faqitem button{transition:background-color var(--motion-fast) var(--ease)}
+.faqitem button:hover{background:#FBF8F0}
+/* admin bar: press feedback + the section crossfade class the bar triggers */
+.adminbar a{transition:background-color var(--motion-fast) var(--ease),color var(--motion-fast) var(--ease),transform var(--motion-fast) var(--ease)}
+.adminbar a:active{transform:scale(.97)}
+.sec-flash{animation:softIn var(--motion-slow) var(--ease)}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }

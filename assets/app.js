@@ -97,6 +97,11 @@ function renderChrome(){
    searchTimer=setTimeout(()=>searchBar.classList.remove('is-rendered'),RM4()?0:260);
   }
  });
+ /* admin bar: switching sections crossfades the target section in */
+ document.querySelectorAll('.adminbar a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+  const t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;
+  [t,t.nextElementSibling].forEach(el=>{if(el){el.classList.remove('sec-flash');void el.offsetWidth;el.classList.add('sec-flash');}});
+ }));
  const header=document.querySelector('header.site'),toTop=document.getElementById('toTop');
  const onScroll=()=>{const y=window.scrollY||0;header.classList.toggle('scrolled',y>12);toTop.classList.toggle('show',y>600);};
  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
@@ -141,4 +146,54 @@ function toggleWish(id,source){
  toast(added?'Saved to your wishlist.':'Removed from your wishlist.');
 }
 function gridInto(el,items){el.innerHTML=items.length?items.map(cardHTML).join(''):'<div class="empty"><h3>Nothing here yet</h3><p class="muted">No jackets match right now. Try another category or search.</p><p style="margin-top:14px"><a class="btn" href="shop.html">Shop All Jackets</a></p></div>';bindCards(el);}
-document.addEventListener('DOMContentLoaded',()=>{renderChrome();if(window.PAGE_INIT)PAGE_INIT();});
+/* Round 2 scroll entrances: progressive enhancement only.
+   Classes are added by JS, start at opacity .85 with a 10px rise, play once,
+   and are removed again after playing so no later state (cart remove, wishlist
+   removal) is affected. Skipped entirely under reduced motion or without IO. */
+let rvObserver=null;
+function armReveal(el,i){
+ if(!el||el._rvDone||el.classList.contains('rv'))return;
+ el.style.transitionDelay=Math.min(i||0,6)*45+'ms';
+ el.classList.add('rv');
+ if(rvObserver)rvObserver.observe(el);
+}
+function initReveals(){
+ if(RM4()||!('IntersectionObserver' in window))return;
+ rvObserver=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+   if(!en.isIntersecting)return;
+   const el=en.target;rvObserver.unobserve(el);el.classList.add('rv-in');
+   setTimeout(()=>{el.classList.remove('rv','rv-in');el.style.transitionDelay='';el._rvDone=1;},900);
+  });
+ },{threshold:.1,rootMargin:'0px 0px -5% 0px'});
+ const armedSections=new Set();
+ if(!document.body.classList.contains('admin-page')){
+  document.querySelectorAll('main > section').forEach(s=>{
+   if(!s.querySelector('.pgrid,.catgrid,.ggrid,.faqitem,.cartrow')){armedSections.add(s);armReveal(s,0);}
+  });
+ }
+ document.querySelectorAll('main > section > .wrap > h1').forEach(h=>{const s=h.closest('section');if(s&&!armedSections.has(s))armReveal(h,0);});
+ const group=sel=>{
+  const byParent=new Map();
+  document.querySelectorAll(sel).forEach(el=>{
+   const p=el.parentElement;if(!byParent.has(p))byParent.set(p,0);
+   const i=byParent.get(p);byParent.set(p,i+1);armReveal(el,i);
+  });
+ };
+ group('.catgrid > *');group('.pgrid > *');group('.ggrid > figure');group('.faqitem');group('.cartrow');group('.section-head');
+ document.querySelectorAll('footer.site .fgrid > div').forEach((el,i)=>armReveal(el,i));
+ document.querySelectorAll('.band').forEach(el=>armReveal(el,0));
+ document.querySelectorAll('.summary').forEach(el=>{const s=el.closest('section');if(!s||!armedSections.has(s))armReveal(el,1);});
+ /* grids re-rendered later (shop filters/search, gallery filters, category) get the same entrance */
+ const mo=new MutationObserver(muts=>{
+  muts.forEach(m=>m.addedNodes.forEach(n=>{
+   if(n.nodeType!==1)return;
+   const hits=[];
+   if(n.matches&&n.matches('.pcard,.cattile,.ggrid > figure'))hits.push(n);
+   if(n.querySelectorAll)hits.push(...n.querySelectorAll('.pcard,.cattile,.ggrid > figure'));
+   hits.forEach(el=>{const sibs=el.parentElement?[...el.parentElement.children]:[];armReveal(el,Math.max(0,sibs.indexOf(el)));});
+  }));
+ });
+ const main=document.querySelector('main');if(main)mo.observe(main,{childList:true,subtree:true});
+}
+document.addEventListener('DOMContentLoaded',()=>{renderChrome();if(window.PAGE_INIT)PAGE_INIT();initReveals();});
